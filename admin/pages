@@ -1,0 +1,199 @@
+import React, { useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { toast } from "react-toastify";
+
+export default function AddProduct() {
+  const [form, setForm] = useState({
+    name: "",
+    price: "",
+    category: "",
+    description: "",
+    stock: "",
+    dimensions: "",
+  });
+
+  const [images, setImages] = useState([]);
+  const [previewImages, setPreviewImages] = useState([]);
+
+  // Handle Image Upload + Preview
+  const handleImageUpload = (e) => {
+    const files = Array.from(e.target.files);
+
+    setImages(files);
+
+    // Preview Images
+    const previews = files.map((file) => URL.createObjectURL(file));
+    setPreviewImages(previews);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // Validation
+    if (!form.name || !form.price || !form.category) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    if (images.length === 0) {
+      toast.error("Please upload at least one image");
+      return;
+    }
+
+    // Dummy save → localStorage
+    const existing = JSON.parse(localStorage.getItem("admin_products") || "[]");
+
+    const newProduct = {
+      id: Date.now(),
+      ...form,
+      images: previewImages, // For now we save preview URLs
+      status: "pending",
+    };
+
+    localStorage.setItem(
+      "admin_products",
+      JSON.stringify([newProduct, ...existing])
+    );
+
+    toast.success("Product added successfully!");
+
+    // Reset form
+    setForm({
+      name: "",
+      price: "",
+      category: "",
+      description: "",
+      stock: "",
+      dimensions: "",
+    });
+    setImages([]);
+    setPreviewImages([]);
+  };
+
+  return (
+    <Box>
+      <Typography variant="h4" component="h1" gutterBottom>
+        Add New Product
+      </Typography>
+
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white p-6 rounded-xl shadow max-w-3xl"
+      >
+        {/* PRODUCT NAME */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">Product Name *</label>
+          <input
+            type="text"
+            className="p-2 border rounded w-full"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            placeholder="e.g. Luxury Sofa"
+          />
+        </div>
+
+        {/* PRICE */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">Price (₹) *</label>
+          <input
+            type="number"
+            className="p-2 border rounded w-full"
+            value={form.price}
+            onChange={(e) => setForm({ ...form, price: e.target.value })}
+            placeholder="e.g. 15000"
+          />
+        </div>
+
+        {/* CATEGORY */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">Category *</label>
+          <select
+            className="p-2 border rounded w-full"
+            value={form.category}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
+          >
+            <option value="">Select Category</option>
+            <option value="Sofa">Sofa</option>
+            <option value="Chair">Chair</option>
+            <option value="Bed">Bed</option>
+            <option value="Table">Table</option>
+            <option value="Wardrobe">Wardrobe</option>
+            <option value="Kitchen">Kitchen</option>
+          </select>
+        </div>
+
+        {/* STOCK */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">Stock Quantity</label>
+          <input
+            type="number"
+            className="p-2 border rounded w-full"
+            value={form.stock}
+            onChange={(e) => setForm({ ...form, stock: e.target.value })}
+            placeholder="e.g. 10"
+          />
+        </div>
+
+        {/* DIMENSIONS */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">
+            Dimensions (optional)
+          </label>
+          <input
+            type="text"
+            className="p-2 border rounded w-full"
+            value={form.dimensions}
+            onChange={(e) => setForm({ ...form, dimensions: e.target.value })}
+            placeholder="e.g. 200cm x 150cm x 90cm"
+          />
+        </div>
+
+        {/* DESCRIPTION */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">Description</label>
+          <textarea
+            className="p-2 border rounded w-full"
+            rows={3}
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Describe the product..."
+          ></textarea>
+        </div>
+
+        {/* IMAGE UPLOAD */}
+        <div className="mb-4">
+          <label className="font-semibold block mb-1">Upload Images *</label>
+
+          <input
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={handleImageUpload}
+            className="p-2 border rounded w-full"
+          />
+
+          {/* IMAGE PREVIEW */}
+          {previewImages.length > 0 && (
+            <div className="grid grid-cols-3 gap-3 mt-4">
+              {previewImages.map((img, i) => (
+                <img
+                  key={i}
+                  src={img}
+                  alt="Preview"
+                  className="h-24 w-full object-cover rounded border"
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
+          Add Product
+        </button>
+      </form>
+    </Box>
+  );
+}
